@@ -1,0 +1,1 @@
+Script should be run in the same directory as the palworld server
