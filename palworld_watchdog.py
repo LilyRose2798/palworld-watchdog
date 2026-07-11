@@ -131,9 +131,10 @@ def main():
             ts = time() - 600
             if (save_path / "Level.sav").stat().st_ctime > ts \
                 and (save_path / "LevelMeta.sav").stat().st_ctime > ts \
-                and all(player_path.stat().st_ctime > ts \
-                        for player_path in (save_path / "Players").iterdir() \
-                        if "_" not in player_path.name):
+                and (not (save_path / "Players").exists() or
+                    all(player_path.stat().st_ctime > ts \
+                    for player_path in (save_path / "Players").iterdir() \
+                    if "_" not in player_path.name)):
                 print("Has been saved in the last 10 minutes")
             else:
                 print("ERROR: Has not been saved in the last 10 minutes, shutting down")
