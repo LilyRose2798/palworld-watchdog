@@ -8,70 +8,6 @@ from pathlib import Path
 from time import sleep, time
 from os import system, WEXITSTATUS
 
-def main():
-    api = PalworldAPI("<admin_password>")
-    info = api.get_server_info()
-    name = info["servername"]
-    print(f"Name: {name}")
-    description = info["description"]
-    print(f"Description: {description}")
-    version = info["version"]
-    print(f"Version: {version}")
-    guid: str = info["worldguid"]
-    print(f"GUID: {guid}")
-    metrics = api.get_server_metrics()
-    uptime = timedelta(seconds=metrics["uptime"])
-    print(f"Uptime: {uptime}")
-    days = metrics["days"]
-    print(f"Days: {days}")
-    players = metrics["currentplayernum"]
-    print(f"Players: {players}")
-    fps = metrics["serverfps"]
-    print(f"FPS: {fps}")
-    frame_time = metrics["serverframetime"]
-    print(f"Frame Time: {frame_time}")
-    save_path = Path("Pal") / "Saved" / "SaveGames" / "0" / guid
-    while True:
-        sleep(60)
-        try:
-            print("Saving server...")
-            api.save_server_state()
-            print("Server save completed")
-        except Exception:
-            print("ERROR: Failed to save server state, shutting down")
-            api.perform_shutdown_and_exit("Failed to save")
-        sleep(120)
-        try:
-            print("Checking save modification dates...")
-            ts = time() - 600
-            if (save_path / "Level.sav").stat().st_ctime > ts \
-                and (save_path / "LevelMeta.sav").stat().st_ctime > ts \
-                and all(player_path.stat().st_ctime > ts \
-                        for player_path in (save_path / "Players").iterdir() \
-                        if "_" not in player_path.name):
-                print("Has been saved in the last 10 minutes")
-            else:
-                print("ERROR: Has not been saved in the last 10 minutes, shutting down")
-                api.perform_shutdown_and_exit("Has not saved in the last 10 minutes")
-        except Exception:
-            print("ERROR: Failed to check save modification dates, shutting down")
-            api.perform_shutdown_and_exit("Unable to check save modification dates")
-        try:
-            print("Checking backup modification dates...")
-            if max((save_path / "backup" / "world").iterdir(), key=lambda p: p.stat().st_ctime) \
-                    .stat().st_ctime > (time() - 3600):
-                print("Has been backed up in the last 60 minutes")
-            else:
-                print("ERROR: Has not been backed up in the last 60 minutes, shutting down")
-                api.perform_shutdown_and_exit("Has not backed up in the last 60 minutes")
-        except Exception:
-            print("ERROR: Failed to check backup modification dates, shutting down")
-            api.perform_shutdown_and_exit("Unable to check backup modification dates")
-        sleep(120)
-
-if __name__ == "__main__":
-    main()
-
 class PalworldAPI:
     def __init__(self, admin_password: str):
         token = b64encode(f"admin:{admin_password}".encode()).decode()
@@ -157,3 +93,67 @@ class PalworldAPI:
                 exit(4)
             print(f"Server could not be force quit due as pkill returned exit status {kill_exit_status}")
             exit(5)
+
+def main():
+    api = PalworldAPI("<admin_password>")
+    info = api.get_server_info()
+    name = info["servername"]
+    print(f"Name: {name}")
+    description = info["description"]
+    print(f"Description: {description}")
+    version = info["version"]
+    print(f"Version: {version}")
+    guid: str = info["worldguid"]
+    print(f"GUID: {guid}")
+    metrics = api.get_server_metrics()
+    uptime = timedelta(seconds=metrics["uptime"])
+    print(f"Uptime: {uptime}")
+    days = metrics["days"]
+    print(f"Days: {days}")
+    players = metrics["currentplayernum"]
+    print(f"Players: {players}")
+    fps = metrics["serverfps"]
+    print(f"FPS: {fps}")
+    frame_time = metrics["serverframetime"]
+    print(f"Frame Time: {frame_time}")
+    save_path = Path("Pal") / "Saved" / "SaveGames" / "0" / guid
+    while True:
+        sleep(60)
+        try:
+            print("Saving server...")
+            api.save_server_state()
+            print("Server save completed")
+        except Exception:
+            print("ERROR: Failed to save server state, shutting down")
+            api.perform_shutdown_and_exit("Failed to save")
+        sleep(120)
+        try:
+            print("Checking save modification dates...")
+            ts = time() - 600
+            if (save_path / "Level.sav").stat().st_ctime > ts \
+                and (save_path / "LevelMeta.sav").stat().st_ctime > ts \
+                and all(player_path.stat().st_ctime > ts \
+                        for player_path in (save_path / "Players").iterdir() \
+                        if "_" not in player_path.name):
+                print("Has been saved in the last 10 minutes")
+            else:
+                print("ERROR: Has not been saved in the last 10 minutes, shutting down")
+                api.perform_shutdown_and_exit("Has not saved in the last 10 minutes")
+        except Exception:
+            print("ERROR: Failed to check save modification dates, shutting down")
+            api.perform_shutdown_and_exit("Unable to check save modification dates")
+        try:
+            print("Checking backup modification dates...")
+            if max((save_path / "backup" / "world").iterdir(), key=lambda p: p.stat().st_ctime) \
+                    .stat().st_ctime > (time() - 3600):
+                print("Has been backed up in the last 60 minutes")
+            else:
+                print("ERROR: Has not been backed up in the last 60 minutes, shutting down")
+                api.perform_shutdown_and_exit("Has not backed up in the last 60 minutes")
+        except Exception:
+            print("ERROR: Failed to check backup modification dates, shutting down")
+            api.perform_shutdown_and_exit("Unable to check backup modification dates")
+        sleep(120)
+
+if __name__ == "__main__":
+    main()
