@@ -2,7 +2,7 @@
 
 from base64 import b64encode
 from urllib.request import urlopen, Request
-from json import loads
+from json import loads, dumps
 from datetime import timedelta
 from pathlib import Path
 from time import sleep, time
@@ -18,6 +18,7 @@ class PalworldAPI:
         }
     
     def api_request(self, endpoint: str, data = None, method = "GET"):
+        data=None if data is None else dumps(data).encode()
         with urlopen(Request(url=f"http://localhost:8212/v1/api/{endpoint}", data=data,
                              headers=self.headers, method=method)) as f:
             data = f.read()
