@@ -18,41 +18,39 @@ class PalworldAPI:
         }
     
     def api_request(self, endpoint: str, data = None, method = None):
-        data=None if data is None else dumps(data).encode()
         with urlopen(Request(url=f"http://localhost:8212/v1/api/{endpoint}", data=data,
                              headers=self.headers, method=method)) as f:
-            data = f.read()
-        return loads(data)
+            return f.read()
 
     def get_server_info(self):
-        return self.api_request("info")
+        return loads(self.api_request("info"))
 
     def get_player_list(self):
-        return self.api_request("players")
+        return loads(self.api_request("players"))
 
     def get_server_metrics(self):
-        return self.api_request("metrics")
+        return loads(self.api_request("metrics"))
 
     def get_server_settings(self):
-        return self.api_request("settings")
+        return loads(self.api_request("settings"))
 
     def kick_player(self, userid: str, message: str) -> None:
-        self.api_request("kick", { "userid": userid, "message": message })
+        self.api_request("kick", dumps({ "userid": userid, "message": message }))
 
     def ban_player(self, userid: str, message: str) -> None:
-        self.api_request("ban", {"userid": userid, "message": message})
+        self.api_request("ban", dumps({"userid": userid, "message": message}))
 
     def unban_player(self, userid: str) -> None:
-        self.api_request("unban", { "userid": userid })
+        self.api_request("unban", dumps({ "userid": userid }))
 
     def save_server_state(self) -> None:
         self.api_request("save", None, "POST")
 
     def make_announcement(self, message: str) -> None:
-        self.api_request("announce", { "message": message })
+        self.api_request("announce", dumps({ "message": message }))
 
     def shutdown_server(self, waittime: int, message: str) -> None:
-        self.api_request("shutdown", { "waittime": waittime, "message": message })
+        self.api_request("shutdown", dumps({ "waittime": waittime, "message": message }))
 
     def stop_server(self) -> None:
         self.api_request("stop", None, "POST")
